@@ -358,7 +358,7 @@ def main():
     axes[1].set_xlabel('Date')
     axes[1].set_ylabel('Temperature (°C)')
     axes[1].legend()
-        plt.tight_layout()
+    plt.tight_layout()
     plt.savefig('time_series_supervised_learning.png', dpi=300)
     plt.close()
     logger.info("   Saved visualization to 'time_series_supervised_learning.png'")
