@@ -1,0 +1,61 @@
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+from statsmodels.tsa.seasonal import seasonal_decompose
+
+# Ensure train and hold_out datasets are already defined
+# Assuming train and hold_out data are from the split
+
+# Scaling: Min-Max and Standardization (for train data only)
+scaler_minmax = MinMaxScaler()
+scaler_std = StandardScaler()
+
+train_values = train['values'].values.reshape(-1, 1)  # Reshape for scalers
+values_scaled_minmax = scaler_minmax.fit_transform(train_values)
+values_scaled_std = scaler_std.fit_transform(train_values)
+
+print("Min-Max Scaled Train Values:\n", values_scaled_minmax.flatten())
+print("Standardized Train Values:\n", values_scaled_std.flatten())
+
+# First Difference (for train data only)
+values_diff = train['values'].diff().dropna()
+print("First Difference:\n", values_diff.head())
+
+# First and Second Derivative (Rate of Change and Acceleration) (for train data only)
+values_gradient = np.gradient(train['values'].values)
+values_acceleration = np.gradient(values_gradient)
+print("First Derivative (Rate of Change):\n", values_gradient[:5])
+print("Second Derivative (Acceleration):\n", values_acceleration[:5])
+
+# Rolling Mean (for train data only)
+rolling_mean = train['values'].rolling(window=3).mean()
+print("Rolling Mean (window=3):\n", rolling_mean.head())
+
+# Seasonal Decomposition (for train data only)
+seasonal_decomposition = seasonal_decompose(train['values'], period=12, model='additive')
+print("Seasonal Component Head:\n", seasonal_decomposition.seasonal.head())
+
+# Create Lagged Features and Rate of Change (for train data only)
+df_features_train = pd.DataFrame({
+    'value': train['values'],
+    'lag_1': train['values'].shift(1),
+    'lag_2': train['values'].shift(2),
+    'rate_of_change': train['values'].diff()
+}).dropna()
+
+# Adding Time-Based Features (for train data only)
+df_features_train['month'] = train['date'].dt.month
+df_features_train['year'] = train['date'].dt.year
+print("Time-Based Features (Train Data):\n", df_features_train[['month', 'year']].head())
+
+# Save rolling mean plot for train data
+plt.figure(figsize=(10, 6))
+plt.plot(train['date'], train['values'], label="Train Values", color='Blue')
+plt.plot(train['date'], rolling_mean, label="Rolling Mean (window=3)", color='Red')
+
+plt.plot(hold_out['date'], hold_out['values'], label="Hold-Out Values", color='Green')
+plt.title("Hold-Out Values")
+plt.xlabel("Date")
+plt.ylabel("Values")
+plt.legend()
+plt.grid(True)
+plt.savefig("holdout_values_ercot.png")
+plt.show()
