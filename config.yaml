@@ -1,0 +1,15 @@
+data:
+  seed: 42
+  freq: H
+  n_splits: 5
+model:
+  alpha: 0.7
+  n_estimators: 100
+  n_jobs: -1
+output:
+  figures_dir: images
+  figure_format: png
+  figure_dpi: 150
+  figsize:
+  - 12
+  - 5

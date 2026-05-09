@@ -15,6 +15,27 @@ import matplotlib.pyplot as plt
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 from statsmodels.tsa.seasonal import seasonal_decompose
 
+import logging
+import yaml
+
+from pathlib import Path
+
+
+def load_config(config_path=None):
+    """Load configuration from YAML file."""
+    if config_path is None:
+        config_path = Path(__file__).parent / 'config.yaml'
+    if not config_path.exists():
+        return {}
+    with open(config_path) as _f:
+        import yaml as _yaml
+        return _yaml.safe_load(_f) or {}
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 # Publication-quality plot settings
 plt.rcParams['figure.dpi'] = 150
 plt.rcParams['font.family'] = 'serif'
@@ -24,7 +45,7 @@ plt.rcParams['font.size'] = 10
 # GENERATE SAMPLE DATA (Replace with your actual data loading)
 # ============================================================================
 
-np.random.seed(42)
+np.random.seed(config.get('data', {}).get('seed', 42))
 dates = pd.date_range('2020-01-01', '2023-12-31', freq='D')
 n = len(dates)
 
@@ -46,17 +67,17 @@ split_idx = int(len(df) * 0.9)
 train = df.iloc[:split_idx].copy()
 hold_out = df.iloc[split_idx:].copy()
 
-print(f"Train period: {train.index[0]} to {train.index[-1]}")
-print(f"Hold-out period: {hold_out.index[0]} to {hold_out.index[-1]}")
-print(f"Train samples: {len(train)}, Hold-out samples: {len(hold_out)}\n")
+logger.info(f"Train period: {train.index[0]} to {train.index[-1]}")
+logger.info(f"Hold-out period: {hold_out.index[0]} to {hold_out.index[-1]}")
+logger.info(f"Train samples: {len(train)}, Hold-out samples: {len(hold_out)}\n")
 
 # ============================================================================
 # FEATURE 1: SCALING (FIT ON TRAIN, TRANSFORM BOTH)
 # ============================================================================
 
-print("=" * 70)
-print("FEATURE 1: SCALING (Leakage-Free)")
-print("=" * 70)
+logger.info("=" * 70)
+logger.info("FEATURE 1: SCALING (Leakage-Free)")
+logger.info("=" * 70)
 
 # Initialize scalers
 scaler_minmax = MinMaxScaler()
@@ -77,34 +98,34 @@ train['scaled_std'] = scaler_std.transform(train_values)
 hold_out['scaled_minmax'] = scaler_minmax.transform(holdout_values)
 hold_out['scaled_std'] = scaler_std.transform(holdout_values)
 
-print("✅ Scalers fit on train, applied to both train and hold-out")
-print(f"Train scaled range: [{train['scaled_minmax'].min():.3f}, {train['scaled_minmax'].max():.3f}]")
-print(f"Hold-out scaled range: [{hold_out['scaled_minmax'].min():.3f}, {hold_out['scaled_minmax'].max():.3f}]")
-print("Note: Hold-out may exceed [0,1] if values outside train range\n")
+logger.info("✅ Scalers fit on train, applied to both train and hold-out")
+logger.info(f"Train scaled range: [{train['scaled_minmax'].min():.3f}, {train['scaled_minmax'].max():.3f}]")
+logger.info(f"Hold-out scaled range: [{hold_out['scaled_minmax'].min():.3f}, {hold_out['scaled_minmax'].max():.3f}]")
+logger.info("Note: Hold-out may exceed [0,1] if values outside train range\n")
 
 # ============================================================================
 # FEATURE 2: DIFFERENCING (TIME-SAFE)
 # ============================================================================
 
-print("=" * 70)
-print("FEATURE 2: DIFFERENCING (Time-Safe)")
-print("=" * 70)
+logger.info("=" * 70)
+logger.info("FEATURE 2: DIFFERENCING (Time-Safe)")
+logger.info("=" * 70)
 
 # First difference (uses only past values)
 train['diff_1'] = train['values'].diff()
 hold_out['diff_1'] = hold_out['values'].diff()
 
-print("✅ First differences calculated independently for train and hold-out")
-print(f"Train diff mean: {train['diff_1'].mean():.3f}")
-print(f"Hold-out diff mean: {hold_out['diff_1'].mean():.3f}\n")
+logger.info("✅ First differences calculated independently for train and hold-out")
+logger.info(f"Train diff mean: {train['diff_1'].mean():.3f}")
+logger.info(f"Hold-out diff mean: {hold_out['diff_1'].mean():.3f}\n")
 
 # ============================================================================
 # FEATURE 3: DERIVATIVES (RATE OF CHANGE)
 # ============================================================================
 
-print("=" * 70)
-print("FEATURE 3: DERIVATIVES (Rate of Change)")
-print("=" * 70)
+logger.info("=" * 70)
+logger.info("FEATURE 3: DERIVATIVES (Rate of Change)")
+logger.info("=" * 70)
 
 # First derivative (gradient)
 train['gradient'] = np.gradient(train['values'].values)
@@ -114,17 +135,17 @@ hold_out['gradient'] = np.gradient(hold_out['values'].values)
 train['acceleration'] = np.gradient(train['gradient'].values)
 hold_out['acceleration'] = np.gradient(hold_out['gradient'].values)
 
-print("✅ Gradients calculated independently for train and hold-out")
-print(f"Train gradient mean: {train['gradient'].mean():.3f}")
-print(f"Hold-out gradient mean: {hold_out['gradient'].mean():.3f}\n")
+logger.info("✅ Gradients calculated independently for train and hold-out")
+logger.info(f"Train gradient mean: {train['gradient'].mean():.3f}")
+logger.info(f"Hold-out gradient mean: {hold_out['gradient'].mean():.3f}\n")
 
 # ============================================================================
 # FEATURE 4: ROLLING STATISTICS (TIME-SAFE)
 # ============================================================================
 
-print("=" * 70)
-print("FEATURE 4: ROLLING STATISTICS (Leakage-Free)")
-print("=" * 70)
+logger.info("=" * 70)
+logger.info("FEATURE 4: ROLLING STATISTICS (Leakage-Free)")
+logger.info("=" * 70)
 
 # TIME-SAFE: Use shift(1) to ensure we only use past values
 # This is critical! Without shift(1), rolling window includes current value
@@ -136,34 +157,34 @@ hold_out['rolling_mean_3'] = hold_out['values'].shift(1).rolling(
     window=3, min_periods=1
 ).mean()
 
-print("✅ Rolling statistics use shift(1) to avoid current-value leakage")
-print(f"Train rolling mean: {train['rolling_mean_3'].mean():.3f}")
-print(f"Hold-out rolling mean: {hold_out['rolling_mean_3'].mean():.3f}\n")
+logger.info("✅ Rolling statistics use shift(1) to avoid current-value leakage")
+logger.info(f"Train rolling mean: {train['rolling_mean_3'].mean():.3f}")
+logger.info(f"Hold-out rolling mean: {hold_out['rolling_mean_3'].mean():.3f}\n")
 
 # ============================================================================
 # FEATURE 5: LAGGED FEATURES (SAFE BY DEFINITION)
 # ============================================================================
 
-print("=" * 70)
-print("FEATURE 5: LAGGED FEATURES (Always Safe)")
-print("=" * 70)
+logger.info("=" * 70)
+logger.info("FEATURE 5: LAGGED FEATURES (Always Safe)")
+logger.info("=" * 70)
 
 # Lag features (always safe - use past values by definition)
 for lag in [1, 2, 7]:
     train[f'lag_{lag}'] = train['values'].shift(lag)
     hold_out[f'lag_{lag}'] = hold_out['values'].shift(lag)
 
-print("✅ Lag features created (inherently leakage-free)")
-print(f"Lags created: 1, 2, 7 days")
-print(f"Train lag_1 correlation with target: {train[['values', 'lag_1']].corr().iloc[0, 1]:.3f}\n")
+logger.info("✅ Lag features created (inherently leakage-free)")
+logger.info(f"Lags created: 1, 2, 7 days")
+logger.info(f"Train lag_1 correlation with target: {train[['values', 'lag_1']].corr().iloc[0, 1]:.3f}\n")
 
 # ============================================================================
 # FEATURE 6: SEASONAL DECOMPOSITION (FIT ON TRAIN)
 # ============================================================================
 
-print("=" * 70)
-print("FEATURE 6: SEASONAL DECOMPOSITION")
-print("=" * 70)
+logger.info("=" * 70)
+logger.info("FEATURE 6: SEASONAL DECOMPOSITION")
+logger.info("=" * 70)
 
 # Fit seasonal decomposition on train data only
 seasonal_result = seasonal_decompose(
@@ -177,18 +198,18 @@ train['seasonal'] = seasonal_result.seasonal
 train['trend'] = seasonal_result.trend
 train['residual'] = seasonal_result.resid
 
-print("✅ Seasonal decomposition fitted on train data")
-print(f"Seasonal component range: [{train['seasonal'].min():.3f}, {train['seasonal'].max():.3f}]")
-print("⚠️  NOTE: Applying learned seasonality to test data requires additional logic")
-print("   (e.g., mapping test dates to learned seasonal pattern by day-of-year)\n")
+logger.info("✅ Seasonal decomposition fitted on train data")
+logger.info(f"Seasonal component range: [{train['seasonal'].min():.3f}, {train['seasonal'].max():.3f}]")
+logger.info("⚠️  NOTE: Applying learned seasonality to test data requires additional logic")
+logger.info("   (e.g., mapping test dates to learned seasonal pattern by day-of-year)\n")
 
 # ============================================================================
 # FEATURE 7: TIME-BASED FEATURES (ALWAYS SAFE)
 # ============================================================================
 
-print("=" * 70)
-print("FEATURE 7: TIME-BASED FEATURES (Always Safe)")
-print("=" * 70)
+logger.info("=" * 70)
+logger.info("FEATURE 7: TIME-BASED FEATURES (Always Safe)")
+logger.info("=" * 70)
 
 # Calendar features (always safe - derived from date index)
 train['month'] = train.index.month
@@ -201,16 +222,16 @@ hold_out['day_of_week'] = hold_out.index.dayofweek
 hold_out['day_of_year'] = hold_out.index.dayofyear
 hold_out['quarter'] = hold_out.index.quarter
 
-print("✅ Time-based features created (always leakage-free)")
-print(f"Features: month, day_of_week, day_of_year, quarter\n")
+logger.info("✅ Time-based features created (always leakage-free)")
+logger.info(f"Features: month, day_of_week, day_of_year, quarter\n")
 
 # ============================================================================
 # CREATE CLEAN FEATURE MATRIX (FOR MODELING)
 # ============================================================================
 
-print("=" * 70)
-print("FINAL FEATURE MATRIX")
-print("=" * 70)
+logger.info("=" * 70)
+logger.info("FINAL FEATURE MATRIX")
+logger.info("=" * 70)
 
 feature_cols = [
     'scaled_std', 'diff_1', 'gradient', 'rolling_mean_3',
@@ -223,20 +244,20 @@ y_train = train.loc[X_train.index, 'values']
 X_holdout = hold_out[feature_cols].dropna()
 y_holdout = hold_out.loc[X_holdout.index, 'values']
 
-print(f"Train samples: {len(X_train)}")
-print(f"Hold-out samples: {len(X_holdout)}")
-print(f"Features: {len(feature_cols)}")
-print(f"\nFeature list: {', '.join(feature_cols)}\n")
+logger.info(f"Train samples: {len(X_train)}")
+logger.info(f"Hold-out samples: {len(X_holdout)}")
+logger.info(f"Features: {len(feature_cols)}")
+logger.info(f"\nFeature list: {', '.join(feature_cols)}\n")
 
 # ============================================================================
 # VISUALIZATION: TRAIN VS HOLD-OUT
 # ============================================================================
 
-print("=" * 70)
-print("GENERATING VISUALIZATION")
-print("=" * 70)
+logger.info("=" * 70)
+logger.info("GENERATING VISUALIZATION")
+logger.info("=" * 70)
 
-fig, axes = plt.subplots(3, 1, figsize=(12, 10), sharex=True)
+fig, axes = plt.subplots(3, 1, figsize=tuple(config.get('output', {}).get('figsize', [12, 10])), sharex=True)
 
 # Panel 1: Original values
 axes[0].plot(train.index, train['values'], label='Train', color='#1f77b4', linewidth=1.5)
@@ -271,16 +292,16 @@ axes[2].spines['right'].set_visible(False)
 
 plt.tight_layout()
 plt.savefig('feature_engineering_leakage_free.png', dpi=150, bbox_inches='tight')
-print("✅ Visualization saved: feature_engineering_leakage_free.png\n")
+logger.info("✅ Visualization saved: feature_engineering_leakage_free.png\n")
 
 # ============================================================================
 # LEAKAGE PREVENTION CHECKLIST
 # ============================================================================
 
-print("=" * 70)
-print("LEAKAGE PREVENTION CHECKLIST")
-print("=" * 70)
-print("""
+logger.info("=" * 70)
+logger.info("LEAKAGE PREVENTION CHECKLIST")
+logger.info("=" * 70)
+logger.info("""
 ✅ Train/test split respects temporal order (chronological)
 ✅ Scalers fit on train only, transform applied to both
 ✅ Rolling statistics use shift(1) to avoid current-value leakage
@@ -298,9 +319,9 @@ print("""
    - Creating features after concatenating train+test  # Leakage!
 """)
 
-print("=" * 70)
-print("✅ ALL FEATURES CREATED WITHOUT DATA LEAKAGE")
-print("=" * 70)
-print("\nReady for modeling with X_train, y_train, X_holdout, y_holdout")
-print("Use TimeSeriesSplit for cross-validation to maintain temporal integrity.\n")
+logger.info("=" * 70)
+logger.info("✅ ALL FEATURES CREATED WITHOUT DATA LEAKAGE")
+logger.info("=" * 70)
+logger.info("\nReady for modeling with X_train, y_train, X_holdout, y_holdout")
+logger.info("Use TimeSeriesSplit for cross-validation to maintain temporal integrity.\n")
 

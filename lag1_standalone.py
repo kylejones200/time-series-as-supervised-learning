@@ -8,12 +8,33 @@ import matplotlib.pyplot as plt
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 from sklearn.metrics import mean_absolute_percentage_error
 
+import logging
+import yaml
+
+from pathlib import Path
+
+
+def load_config(config_path=None):
+    """Load configuration from YAML file."""
+    if config_path is None:
+        config_path = Path(__file__).parent / 'config.yaml'
+    if not config_path.exists():
+        return {}
+    with open(config_path) as _f:
+        import yaml as _yaml
+        return _yaml.safe_load(_f) or {}
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 plt.rcParams['figure.dpi'] = 150
 plt.rcParams['font.family'] = 'serif'
 plt.rcParams['font.size'] = 10
 plt.rcParams['axes.spines.top'] = False
 plt.rcParams['axes.spines.right'] = False
-np.random.seed(42)
+np.random.seed(config.get('data', {}).get('seed', 42))
 
 # Generate synthetic hourly data with daily seasonality
 dates = pd.date_range('2023-01-01', '2023-12-31', freq='H')
@@ -32,7 +53,7 @@ split_idx = int(len(df) * 0.9)
 train = df.iloc[:split_idx].copy()
 hold_out = df.iloc[split_idx:].copy()
 
-print(f"Train: {len(train)} samples | Test: {len(hold_out)} samples")
+logger.info(f"Train: {len(train)} samples | Test: {len(hold_out)} samples")
 
 # Fit model
 model = ExponentialSmoothing(
@@ -49,10 +70,10 @@ hold_out['forecast'] = forecast.values
 
 # Evaluate
 mape = mean_absolute_percentage_error(hold_out['values'], hold_out['forecast'])
-print(f"MAPE: {mape * 100:.2f}%")
+logger.info(f"MAPE: {mape * 100:.2f}%")
 
 # Visualize
-fig, ax = plt.subplots(figsize=(12, 5))
+fig, ax = plt.subplots(figsize=tuple(config.get('output', {}).get('figsize', [12, 5])))
 
 ax.plot(train['date'], train['values'], label='Train', color='#2c3e50', linewidth=1.2)
 ax.plot(hold_out['date'], hold_out['values'], label='Test (Actual)', color='#27ae60', linewidth=1.2)
@@ -66,5 +87,5 @@ ax.legend(frameon=False)
 
 plt.tight_layout()
 plt.savefig('forecast_holdout_clean.png', dpi=150, bbox_inches='tight')
-print("Saved: forecast_holdout_clean.png")
+logger.info("Saved: forecast_holdout_clean.png")
 

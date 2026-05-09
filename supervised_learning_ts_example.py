@@ -10,7 +10,28 @@ from sklearn.model_selection import TimeSeriesSplit
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error
 
-np.random.seed(42)
+import logging
+import yaml
+
+from pathlib import Path
+
+
+def load_config(config_path=None):
+    """Load configuration from YAML file."""
+    if config_path is None:
+        config_path = Path(__file__).parent / 'config.yaml'
+    if not config_path.exists():
+        return {}
+    with open(config_path) as _f:
+        import yaml as _yaml
+        return _yaml.safe_load(_f) or {}
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+np.random.seed(config.get('data', {}).get('seed', 42))
 
 def create_features(series, window_size=7):
     """Create lagged features for supervised learning."""
@@ -37,8 +58,8 @@ train_size = int(len(X) * 0.8)
 X_train, X_test = X[:train_size], X[train_size:]
 y_train, y_test = y[:train_size], y[train_size:]
 
-print(f"Training samples: {len(X_train)}")
-print(f"Test samples: {len(X_test)}")
+logger.info(f"Training samples: {len(X_train)}")
+logger.info(f"Test samples: {len(X_test)}")
 
 # Train model
 model = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1)
@@ -51,8 +72,8 @@ y_pred_test = model.predict(X_test)
 train_rmse = np.sqrt(mean_squared_error(y_train, y_pred_train))
 test_rmse = np.sqrt(mean_squared_error(y_test, y_pred_test))
 
-print(f"\nTrain RMSE: {train_rmse:.2f}°C")
-print(f"Test RMSE:  {test_rmse:.2f}°C")
+logger.info(f"\nTrain RMSE: {train_rmse:.2f}°C")
+logger.info(f"Test RMSE:  {test_rmse:.2f}°C")
 
 # Time series CV
 tscv = TimeSeriesSplit(n_splits=5)
@@ -63,10 +84,10 @@ for train_idx, val_idx in tscv.split(X_train):
     cv_pred = cv_model.predict(X_train[val_idx])
     cv_scores.append(np.sqrt(mean_squared_error(y_train[val_idx], cv_pred)))
 
-print(f"CV RMSE: {np.mean(cv_scores):.2f} ± {np.std(cv_scores):.2f}°C")
+logger.info(f"CV RMSE: {np.mean(cv_scores):.2f} ± {np.std(cv_scores):.2f}°C")
 
 # Plot results
-fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8))
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=tuple(config.get('output', {}).get('figsize', [12, 8])))
 
 test_indices = np.arange(train_size, train_size + len(y_test))
 ax1.plot(test_indices, y_test, label='Actual', linewidth=2, alpha=0.7)
@@ -116,9 +137,9 @@ model_multi = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1
 model_multi.fit(X_train_multi, y_train_multi)
 y_pred_multi = model_multi.predict(X_test_multi)
 
-print(f"\nMulti-step forecasting:")
+logger.info(f"\nMulti-step forecasting:")
 for h in range(forecast_horizon):
     horizon_rmse = np.sqrt(mean_squared_error(y_test_multi[:, h], y_pred_multi[:, h]))
-    print(f"Day +{h+1} RMSE: {horizon_rmse:.2f}°C")
+    logger.info(f"Day +{h+1} RMSE: {horizon_rmse:.2f}°C")
 
-print('\nOutputs: supervised_learning_forecast.png, sliding_window_feature_importance.png')
+logger.info('\nOutputs: supervised_learning_forecast.png, sliding_window_feature_importance.png')

@@ -1,6 +1,27 @@
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 from sklearn.metrics import mean_absolute_percentage_error
 
+import logging
+import yaml
+
+from pathlib import Path
+
+
+def load_config(config_path=None):
+    """Load configuration from YAML file."""
+    if config_path is None:
+        config_path = Path(__file__).parent / 'config.yaml'
+    if not config_path.exists():
+        return {}
+    with open(config_path) as _f:
+        import yaml as _yaml
+        return _yaml.safe_load(_f) or {}
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 # Fit an Exponential Smoothing model on the training data
 # Adjust seasonal_periods and trend/seasonal type as per data characteristics
 model = ExponentialSmoothing(
@@ -19,10 +40,10 @@ hold_out['forecast'] = forecast_values.values
 
 # Calculate MAPE (Mean Absolute Percentage Error)
 mape_value = mean_absolute_percentage_error(hold_out['values'], hold_out['forecast'])
-print(f"MAPE: {mape_value * 100:.2f}%")
+logger.info(f"MAPE: {mape_value * 100:.2f}%")
 
 # Plot the results
-plt.figure(figsize=(12, 6))
+plt.figure(figsize=tuple(config.get('output', {}).get('figsize', [12, 6])))
 
 # Plot training data
 plt.plot(train['date'], train['values'], label="Training Data", color='blue')

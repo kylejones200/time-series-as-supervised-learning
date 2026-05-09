@@ -10,13 +10,34 @@ import matplotlib.pyplot as plt
 from sklearn.preprocessing import StandardScaler
 from statsmodels.tsa.seasonal import seasonal_decompose
 
+import logging
+import yaml
+
+from pathlib import Path
+
+
+def load_config(config_path=None):
+    """Load configuration from YAML file."""
+    if config_path is None:
+        config_path = Path(__file__).parent / 'config.yaml'
+    if not config_path.exists():
+        return {}
+    with open(config_path) as _f:
+        import yaml as _yaml
+        return _yaml.safe_load(_f) or {}
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 # Configuration
 plt.rcParams['figure.dpi'] = 150
 plt.rcParams['font.family'] = 'serif'
 plt.rcParams['font.size'] = 10
 plt.rcParams['axes.spines.top'] = False
 plt.rcParams['axes.spines.right'] = False
-np.random.seed(42)
+np.random.seed(config.get('data', {}).get('seed', 42))
 
 # Generate synthetic time series
 dates = pd.date_range('2023-01-01', '2025-10-31', freq='D')
@@ -32,7 +53,7 @@ split_idx = int(len(df) * 0.9)
 train = df.iloc[:split_idx].copy()
 test = df.iloc[split_idx:].copy()
 
-print(f"Train: {len(train)} samples | Test: {len(test)} samples")
+logger.info(f"Train: {len(train)} samples | Test: {len(test)} samples")
 
 # Scaling: fit on train, transform both
 scaler = StandardScaler()
@@ -77,10 +98,10 @@ y_train = train.loc[X_train.index, 'values']
 X_test = test[features].dropna()
 y_test = test.loc[X_test.index, 'values']
 
-print(f"Features: {len(features)} | Train: {len(X_train)} | Test: {len(X_test)}")
+logger.info(f"Features: {len(features)} | Train: {len(X_train)} | Test: {len(X_test)}")
 
 # Visualization
-fig, axes = plt.subplots(3, 1, figsize=(12, 8), sharex=True)
+fig, axes = plt.subplots(3, 1, figsize=tuple(config.get('output', {}).get('figsize', [12, 8])), sharex=True)
 
 # Original values
 axes[0].plot(train.index, train['values'], label='Train', linewidth=1.2, color='#2c3e50')
@@ -109,4 +130,4 @@ axes[2].legend(frameon=False, loc='upper left', ncol=2)
 
 plt.tight_layout()
 plt.savefig('feature_engineering_synthetic_data.png', dpi=150, bbox_inches='tight')
-print("Saved: feature_engineering_synthetic_data.png")
+logger.info("Saved: feature_engineering_synthetic_data.png")

@@ -10,7 +10,28 @@ from sklearn.model_selection import TimeSeriesSplit
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
-np.random.seed(42)
+import logging
+import yaml
+
+from pathlib import Path
+
+
+def load_config(config_path=None):
+    """Load configuration from YAML file."""
+    if config_path is None:
+        config_path = Path(__file__).parent / 'config.yaml'
+    if not config_path.exists():
+        return {}
+    with open(config_path) as _f:
+        import yaml as _yaml
+        return _yaml.safe_load(_f) or {}
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+np.random.seed(config.get('data', {}).get('seed', 42))
 
 
 def create_features(series, window_size=12):
@@ -66,8 +87,8 @@ train_end_idx = len(df[df["Date"] < "2021-01-01"]) - window_size
 X_train, X_test = X[:train_end_idx], X[train_end_idx:]
 y_train, y_test = y[:train_end_idx], y[train_end_idx:]
 
-print(f"Training samples: {len(X_train)} (2001-2020)")
-print(f"Test samples: {len(X_test)} (2021-2025)")
+logger.info(f"Training samples: {len(X_train)} (2001-2020)")
+logger.info(f"Test samples: {len(X_test)} (2021-2025)")
 
 # Train model
 model = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1)
@@ -83,10 +104,10 @@ test_rmse = np.sqrt(mean_squared_error(y_test, y_pred_test))
 test_mae = mean_absolute_error(y_test, y_pred_test)
 test_r2 = r2_score(y_test, y_pred_test)
 
-print(f"\nTrain RMSE: {train_rmse:,.0f}")
-print(f"Test RMSE:  {test_rmse:,.0f} ({test_rmse/y.mean()*100:.1f}%)")
-print(f"Test MAE:   {test_mae:,.0f}")
-print(f"Test R²:    {test_r2:.3f}")
+logger.info(f"\nTrain RMSE: {train_rmse:,.0f}")
+logger.info(f"Test RMSE:  {test_rmse:,.0f} ({test_rmse/y.mean()*100:.1f}%)")
+logger.info(f"Test MAE:   {test_mae:,.0f}")
+logger.info(f"Test R²:    {test_r2:.3f}")
 
 # Time series CV
 tscv = TimeSeriesSplit(n_splits=5)
@@ -97,7 +118,7 @@ for train_idx, val_idx in tscv.split(X_train):
     cv_pred = cv_model.predict(X_train[val_idx])
     cv_scores.append(np.sqrt(mean_squared_error(y_train[val_idx], cv_pred)))
 
-print(f"\nCV RMSE: {np.mean(cv_scores):,.0f} ± {np.std(cv_scores):,.0f}")
+logger.info(f"\nCV RMSE: {np.mean(cv_scores):,.0f} ± {np.std(cv_scores):,.0f}")
 
 # Get test dates (accounting for window)
 test_dates = df["Date"].iloc[
@@ -117,7 +138,7 @@ plot_results(
 importances = model.feature_importances_
 feature_names = [f"T-{window_size-i}" for i in range(window_size)]
 
-fig, ax = plt.subplots(figsize=(10, 6))
+fig, ax = plt.subplots(figsize=tuple(config.get('output', {}).get('figsize', [10, 6])))
 ax.barh(feature_names, importances)
 ax.set_xlabel("Importance")
 ax.set_title("Feature Importance by Lag")
@@ -131,7 +152,7 @@ monthly_avg = df.groupby("month")[
     "all fuels (utility-scale) thousand megawatthours"
 ].mean()
 
-fig, ax = plt.subplots(figsize=(10, 6))
+fig, ax = plt.subplots(figsize=tuple(config.get('output', {}).get('figsize', [10, 6])))
 months = [
     "Jan",
     "Feb",
@@ -175,6 +196,6 @@ plt.tight_layout()
 plt.savefig("eia_fuel_mix.png", dpi=150, bbox_inches="tight")
 plt.close()
 
-print(
+logger.info(
     "\nOutputs: eia_supervised_forecast.png, eia_feature_importance.png, eia_seasonal_pattern.png, eia_fuel_mix.png"
 )
