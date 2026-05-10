@@ -43,30 +43,31 @@ def create_features(series, window_size=12):
     return np.array(X), np.array(y)
 
 
-def plot_results(dates, actual, predicted, title, filename):
+def plot_results(dates, actual, predicted, title, filename, plot: bool = False):
     """Plot actual vs predicted with residuals."""
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8))
+    if plot:
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8))
 
     # Predictions
-    ax1.plot(dates, actual, label="Actual", linewidth=2, alpha=0.8)
-    ax1.plot(
-        dates, predicted, label="Predicted", linewidth=2, alpha=0.8, linestyle="--"
-    )
-    ax1.set_title(title)
-    ax1.set_ylabel("Generation (thousand MWh)")
-    ax1.legend()
+        ax1.plot(dates, actual, label="Actual", linewidth=2, alpha=0.8)
+        ax1.plot(
+            dates, predicted, label="Predicted", linewidth=2, alpha=0.8, linestyle="--"
+        )
+        ax1.set_title(title)
+        ax1.set_ylabel("Generation (thousand MWh)")
+        ax1.legend()
 
     # Residuals
-    residuals = actual - predicted
-    ax2.scatter(predicted, residuals, alpha=0.6)
-    ax2.axhline(y=0, color="r", linestyle="--", alpha=0.7)
-    ax2.set_xlabel("Predicted (thousand MWh)")
-    ax2.set_ylabel("Residuals")
-    ax2.set_title("Residual Plot")
+        residuals = actual - predicted
+        ax2.scatter(predicted, residuals, alpha=0.6)
+        ax2.axhline(y=0, color="r", linestyle="--", alpha=0.7)
+        ax2.set_xlabel("Predicted (thousand MWh)")
+        ax2.set_ylabel("Residuals")
+        ax2.set_title("Residual Plot")
 
-    plt.tight_layout()
-    plt.savefig(filename, dpi=150, bbox_inches="tight")
-    plt.close()
+        plt.tight_layout()
+        plt.savefig(filename, dpi=150, bbox_inches="tight")
+        plt.close()
 
 
 # Load data

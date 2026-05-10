@@ -262,7 +262,7 @@ def evaluate_forecast(X, y, model, n_splits=5):
     return scores
 
 
-def main():
+def main(plot: bool = False):
     """Run complete example."""
     logger.info("=" * 60)
     logger.info("Time Series as Supervised Learning - Complete Example")
@@ -333,34 +333,35 @@ def main():
     
     # Visualization
     logger.info("\n5. Creating visualization...")
-    fig, axes = plt.subplots(2, 1, figsize=(12, 8))
+    if plot:
+        fig, axes = plt.subplots(2, 1, figsize=(12, 8))
     
     # Plot original time series
-    axes[0].plot(df.index, df['temp'], alpha=0.7, label='Temperature')
-    axes[0].set_title('Original Temperature Time Series')
-    axes[0].set_xlabel('Date')
-    axes[0].set_ylabel('Temperature (°C)')
-    axes[0].legend()
+        axes[0].plot(df.index, df['temp'], alpha=0.7, label='Temperature')
+        axes[0].set_title('Original Temperature Time Series')
+        axes[0].set_xlabel('Date')
+        axes[0].set_ylabel('Temperature (°C)')
+        axes[0].legend()
         # Plot predictions vs actual for last fold
-    train_idx, test_idx = list(tscv.split(X_reshaped))[-1]
-    X_train_final = X_reshaped[train_idx]
-    X_test_final = X_reshaped[test_idx]
-    y_train_final = y_reshaped[train_idx]
-    y_test_final = y_reshaped[test_idx]
+        train_idx, test_idx = list(tscv.split(X_reshaped))[-1]
+        X_train_final = X_reshaped[train_idx]
+        X_test_final = X_reshaped[test_idx]
+        y_train_final = y_reshaped[train_idx]
+        y_test_final = y_reshaped[test_idx]
     
-    model.fit(X_train_final, y_train_final)
-    predictions_final = model.predict(X_test_final)
+        model.fit(X_train_final, y_train_final)
+        predictions_final = model.predict(X_test_final)
     
-    test_dates = df.index[test_idx + window_size]
-    axes[1].plot(test_dates, y_test_final, 'o-', label='Actual', alpha=0.7)
-    axes[1].plot(test_dates, predictions_final, 's-', label='Predicted', alpha=0.7)
-    axes[1].set_title('Forecast Performance (Last Fold)')
-    axes[1].set_xlabel('Date')
-    axes[1].set_ylabel('Temperature (°C)')
-    axes[1].legend()
-    plt.tight_layout()
-    plt.savefig('time_series_supervised_learning.png', dpi=300)
-    plt.close()
+        test_dates = df.index[test_idx + window_size]
+        axes[1].plot(test_dates, y_test_final, 'o-', label='Actual', alpha=0.7)
+        axes[1].plot(test_dates, predictions_final, 's-', label='Predicted', alpha=0.7)
+        axes[1].set_title('Forecast Performance (Last Fold)')
+        axes[1].set_xlabel('Date')
+        axes[1].set_ylabel('Temperature (°C)')
+        axes[1].legend()
+        plt.tight_layout()
+        plt.savefig('time_series_supervised_learning.png', dpi=300)
+        plt.close()
     logger.info("   Saved visualization to 'time_series_supervised_learning.png'")
     
     logger.info("\n" + "=" * 60)
