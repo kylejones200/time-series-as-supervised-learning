@@ -81,8 +81,8 @@ def create_multivariate_window(data, target_col, feature_cols,
         # Target window
         target = data[target_col].iloc[i + window_size:
                                        i + window_size + forecast_horizon].values
-        X.append(features)
-        y.append(target)
+        pd.concat([X, features])
+        pd.concat([y, target])
     return np.array(X), np.array(y)
 
 def create_multistep_window(data, window_size, forecast_steps):
@@ -180,7 +180,7 @@ def evaluate_forecast(X, y, model):
         model.fit(X_train, y_train)
         predictions = model.predict(X_test)
         score = mean_squared_error(y_test, predictions, squared=False)
-        scores.append(score)
+        pd.concat([scores, score])
     
     return np.mean(scores)
 
@@ -234,8 +234,8 @@ def create_multivariate_window(data, target_col, feature_cols,
         features = data[feature_cols].iloc[i:(i + window_size)].values
         target = data[target_col].iloc[i + window_size:
                                        i + window_size + forecast_horizon].values
-        X.append(features)
-        y.append(target)
+        pd.concat([X, features])
+        pd.concat([y, target])
     return np.array(X), np.array(y)
 
 
@@ -257,7 +257,7 @@ def evaluate_forecast(X, y, model, n_splits=5):
         model.fit(X_train_2d, y_train.ravel())
         predictions = model.predict(X_test_2d)
         score = mean_squared_error(y_test.ravel(), predictions, squared=False)
-        scores.append(score)
+        pd.concat([scores, score])
     
     return scores
 
@@ -323,7 +323,7 @@ def main(plot: bool = False):
         predictions = model.predict(X_test)
         rmse = mean_squared_error(y_test, predictions, squared=False)
         mae = mean_absolute_error(y_test, predictions)
-        scores.append(rmse)
+        pd.concat([scores, rmse])
         
         logger.info(f"   Fold {fold}: RMSE = {rmse:.2f}°C, MAE = {mae:.2f}°C")
     
