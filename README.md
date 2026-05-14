@@ -1,7 +1,7 @@
 # Time Series as Supervised Learning
 
-**Published:** draft
-**Medium:** [https://medium.com/@kyle-t-jones/time-series-as-supervised-learning-422bf4832f44](https://medium.com/@kyle-t-jones/time-series-as-supervised-learning-422bf4832f44)
+Published: draft
+Medium: [https://medium.com/@kyle-t-jones/time-series-as-supervised-learning-422bf4832f44](https://medium.com/@kyle-t-jones/time-series-as-supervised-learning-422bf4832f44)
 
 ## About
 

@@ -1,10 +1,9 @@
 # Time Series as Supervised Learning
 
-**Companion Code**: 
-- `supervised_learning_ts_eia_real_data.py` ✅ **Uses Real EIA Data (2001-2025)**
-- `supervised_learning_ts_example.py` (synthetic data version)
+Companion Code: 
+- `supervised_learning_ts_eia_real_data.py` ✅ Uses Real EIA Data (2001-2025)- `supervised_learning_ts_example.py` (synthetic data version)
 
-**Data**: `2001-2025 Net_generation_United_States_all_sectors_monthly.csv`
+Data: `2001-2025 Net_generation_United_States_all_sectors_monthly.csv`
 
 ## Introduction
 
@@ -62,39 +61,39 @@ def create_multistep_window(data, window_size, forecast_steps):
     return np.array(X), np.array(y)
 ```
 
-Two main strategies exist for multi-step forecasting: **direct** and **recursive**. The direct approach predicts all future steps at once, while the recursive approach uses each prediction as input for the next prediction. Each approach has its trade-offs in terms of accuracy and error accumulation.
+Two main strategies exist for multi-step forecasting: direct and recursive. The direct approach predicts all future steps at once, while the recursive approach uses each prediction as input for the next prediction. Each approach has its trade-offs in terms of accuracy and error accumulation.
 
 ## Complete Example: Electricity Generation Forecasting
 
-Let's tie these concepts together with a practical example using **real US electricity generation data from the Energy Information Administration (EIA)**.
+Let's tie these concepts together with a practical example using real US electricity generation data from the Energy Information Administration (EIA).
 
 ### Using Real EIA Data (Recommended)
 
 The companion code (`supervised_learning_ts_eia_real_data.py`) demonstrates time series forecasting with actual government data:
 
-**Data**: 2001-2025 US monthly electricity generation
+Data: 2001-2025 US monthly electricity generation
 - 296 months of data
 - All fuel sources tracked (coal, natural gas, nuclear, hydro)
 - Shows real energy transition trends
 
-**To run**:
+To run:
 ```bash
 python supervised_learning_ts_eia_real_data.py
 ```
 
-**Key Results with Real Data**:
-- **Test RMSE**: 14,808 thousand MWh (4.4% error)
-- **Test R²**: 0.857 (excellent accuracy!)
-- **Strong seasonal pattern**: Summer peak (403K) vs Spring low (296K)
-- **12-month window**: Captures annual seasonality
+Key Results with Real Data:
+- Test RMSE: 14,808 thousand MWh (4.4% error)
+- Test R²: 0.857 (excellent accuracy!)
+- Strong seasonal pattern: Summer peak (403K) vs Spring low (296K)
+- 12-month window: Captures annual seasonality
 
-**Outputs** (4 visualizations):
+Outputs (4 visualizations):
 1. `eia_generation_trends.png`: Generation over time + fuel mix
 2. `eia_supervised_learning_forecast.png`: Actual vs predicted + residuals
 3. `eia_sliding_window_feature_importance.png`: Which months matter most
 4. `eia_seasonal_pattern.png`: Monthly generation patterns
 
-**Key Findings**:
+Key Findings:
 1. ✓ Clear seasonal pattern driven by summer air conditioning demand
 2. ✓ Energy transition visible: Coal ↓, Natural Gas ↑ (2001-2025)
 3. ✓ Model achieves 85.7% variance explained (R² = 0.857)
@@ -108,12 +107,12 @@ For learning/testing without data requirements:
 python supervised_learning_ts_example.py
 ```
 
-**Example results** (synthetic temperature data):
+Example results (synthetic temperature data):
 - Training RMSE: 0.85°C
 - Test RMSE: 2.20°C  
 - Cross-validation RMSE: 3.34 ± 1.46°C
 
-**Outputs**:
+Outputs:
 - `supervised_learning_forecast.png`
 - `sliding_window_feature_importance.png`
 
@@ -134,15 +133,15 @@ Dependencies might extend beyond our chosen window size. Consider:
 - Examining autocorrelation plots
 
 ### 3. Data Leakage
-**Critical**: We must ensure our validation scheme respects the temporal nature of our data.
+Critical: We must ensure our validation scheme respects the temporal nature of our data.
 
-**Wrong approach** ❌:
+Wrong approach ❌:
 ```python
 # DON'T DO THIS - shuffles temporal order!
 X_train, X_test, y_train, y_test = train_test_split(X, y, shuffle=True)
 ```
 
-**Correct approach** ✅:
+Correct approach ✅:
 ```python
 # Preserve temporal order
 from sklearn.model_selection import TimeSeriesSplit
@@ -171,73 +170,72 @@ Combine sliding windows with traditional time series methods (ARIMA + ML) for im
 
 Through experience with numerous time series problems, several best practices have emerged:
 
-1. **Choose window sizes based on domain knowledge** - If you know there's a weekly pattern, use window_size=7
-2. **Always use time-series-aware cross-validation** - Never shuffle temporal data
-3. **Monitor for data leakage carefully** - Ensure no future information leaks into training
-4. **Consider the trade-off** - Larger windows need more data but capture longer patterns
-5. **Test multiple window sizes systematically** - Don't just pick one arbitrarily
+1. Choose window sizes based on domain knowledge - If you know there's a weekly pattern, use window_size=7
+2. Always use time-series-aware cross-validation - Never shuffle temporal data
+3. Monitor for data leakage carefully - Ensure no future information leaks into training
+4. Consider the trade-off - Larger windows need more data but capture longer patterns
+5. Test multiple window sizes systematically - Don't just pick one arbitrarily
 
 ## Choosing Machine Learning Models
 
 Different models work better for different time series problems:
 
 ### Random Forests ✓
-- **Pros**: Handles non-linear relationships, robust to outliers, built-in feature importance
-- **Cons**: Can't extrapolate beyond training range
-- **Best for**: Short-to-medium term forecasts with complex patterns
+- Pros: Handles non-linear relationships, robust to outliers, built-in feature importance
+- Cons: Can't extrapolate beyond training range
+- Best for: Short-to-medium term forecasts with complex patterns
 
 ### Gradient Boosting (XGBoost, LightGBM) ✓✓
-- **Pros**: Often best accuracy, handles missing values, fast training
-- **Cons**: Requires careful tuning
-- **Best for**: Kaggle-style forecasting competitions
+- Pros: Often best accuracy, handles missing values, fast training
+- Cons: Requires careful tuning
+- Best for: Kaggle-style forecasting competitions
 
 ### Neural Networks (LSTM, Transformer) ✓✓✓
-- **Pros**: Captures very complex patterns, automatic feature learning
-- **Cons**: Requires large datasets, computationally expensive
-- **Best for**: Long sequences with complex dependencies
+- Pros: Captures very complex patterns, automatic feature learning
+- Cons: Requires large datasets, computationally expensive
+- Best for: Long sequences with complex dependencies
 
 ### Linear Models (Ridge, Lasso) ✓
-- **Pros**: Fast, interpretable, stable
-- **Cons**: Limited to linear relationships
-- **Best for**: Simple patterns, when interpretability matters
+- Pros: Fast, interpretable, stable
+- Cons: Limited to linear relationships
+- Best for: Simple patterns, when interpretability matters
 
 ## Real-World Applications
 
-### Energy Demand Forecasting ✅ **Real Example Available**
-- **Window size**: 12 months (1 year)
-- **Features**: Historical generation values (12-month sliding window)
-- **Model**: Random Forest
-- **Horizon**: Next 1-3 months
-- **Data**: Real EIA electricity generation (2001-2025)
-- **Performance**: R² = 0.857, RMSE = 4.4% of mean
-- **See**: `supervised_learning_ts_eia_real_data.py`
+### Energy Demand Forecasting ✅ Real Example Available- Window size: 12 months (1 year)
+- Features: Historical generation values (12-month sliding window)
+- Model: Random Forest
+- Horizon: Next 1-3 months
+- Data: Real EIA electricity generation (2001-2025)
+- Performance: R² = 0.857, RMSE = 4.4% of mean
+- See: `supervised_learning_ts_eia_real_data.py`
 
 ### Stock Price Prediction
-- **Window size**: 60 days
-- **Features**: Open, High, Low, Close, Volume, Technical indicators
-- **Model**: LSTM
-- **Horizon**: Next day close price
+- Window size: 60 days
+- Features: Open, High, Low, Close, Volume, Technical indicators
+- Model: LSTM
+- Horizon: Next day close price
 
 ### Weather Forecasting
-- **Window size**: 72 hours
-- **Features**: Temperature, pressure, humidity, wind speed, cloud cover
-- **Model**: Random Forest
-- **Horizon**: Next 24 hours
+- Window size: 72 hours
+- Features: Temperature, pressure, humidity, wind speed, cloud cover
+- Model: Random Forest
+- Horizon: Next 24 hours
 
 ## Evaluation Metrics
 
 Choose metrics appropriate for your problem:
 
-- **RMSE (Root Mean Squared Error)**: Penalizes large errors heavily
-- **MAE (Mean Absolute Error)**: Treats all errors equally
-- **MAPE (Mean Absolute Percentage Error)**: Good for comparing across scales
-- **R² Score**: Measures explained variance
+- RMSE (Root Mean Squared Error): Penalizes large errors heavily
+- MAE (Mean Absolute Error): Treats all errors equally
+- MAPE (Mean Absolute Percentage Error): Good for comparing across scales
+- R² Score: Measures explained variance
 
 ## Conclusion
 
 The sliding window approach bridges traditional time series analysis and modern machine learning. By converting temporal sequences into supervised learning problems, we can leverage powerful ML algorithms like Random Forests, XGBoost, and neural networks.
 
-**Key takeaways**:
+Key takeaways:
 1. Sliding windows create input-output pairs from sequences
 2. Window size is a critical hyperparameter
 3. Always use time-series-aware validation
@@ -246,14 +244,13 @@ The sliding window approach bridges traditional time series analysis and modern 
 
 The companion code provides two complete working examples:
 
-1. **`supervised_learning_ts_eia_real_data.py`** ✅ **Recommended - Real Data**
-   - Real EIA electricity generation data (2001-2025)
+1. `supervised_learning_ts_eia_real_data.py` ✅ Recommended - Real Data   - Real EIA electricity generation data (2001-2025)
    - 296 months of actual US energy generation
    - Shows real-world energy transition trends
    - Production-ready implementation
    - 4 publication-quality visualizations
 
-2. **`supervised_learning_ts_example.py`** (Synthetic Data)
+2. `supervised_learning_ts_example.py` (Synthetic Data)
    - For learning without data requirements
    - Generates realistic temperature patterns
    - Good for understanding concepts
@@ -265,17 +262,15 @@ Both include:
 - ✓ Feature importance analysis
 - ✓ Multi-step forecasting
 
-**Start with the real EIA data example to see production-ready time series forecasting!**
-
+Start with the real EIA data example to see production-ready time series forecasting!
 ### Data Source
-- **EIA (US Energy Information Administration)**
-- Monthly electricity generation: 2001-2025
+- EIA (US Energy Information Administration)- Monthly electricity generation: 2001-2025
 - All sectors: Utility-scale generation
 - URL: https://www.eia.gov/electricity/data/browser/
 
 ## Further Reading
 
-- **Forecasting: Principles and Practice**: https://otexts.com/fpp3/
-- **scikit-learn Time Series**: https://scikit-learn.org/
-- **Pandas Time Series**: https://pandas.pydata.org/docs/user_guide/timeseries.html
+- Forecasting: Principles and Practice: https://otexts.com/fpp3/
+- scikit-learn Time Series: https://scikit-learn.org/
+- Pandas Time Series: https://pandas.pydata.org/docs/user_guide/timeseries.html
 
