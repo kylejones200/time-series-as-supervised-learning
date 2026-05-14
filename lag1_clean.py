@@ -38,9 +38,6 @@ Exponential Smoothing forecast example
 Assumes train and hold_out DataFrames already exist
 """
 
-import matplotlib.pyplot as plt
-from statsmodels.tsa.holtwinters import ExponentialSmoothing
-from sklearn.metrics import mean_absolute_percentage_error
 import yaml
 
 # Fit model
