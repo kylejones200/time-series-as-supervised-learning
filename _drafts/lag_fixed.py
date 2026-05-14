@@ -37,9 +37,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 # Publication-quality plot settings
-plt.rcParams['figure.dpi'] = 150
-plt.rcParams['font.family'] = 'serif'
-plt.rcParams['font.size'] = 10
 
 # ============================================================================
 # GENERATE SAMPLE DATA (Replace with your actual data loading)

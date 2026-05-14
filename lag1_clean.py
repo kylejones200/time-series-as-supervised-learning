@@ -27,11 +27,6 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
-plt.rcParams['figure.dpi'] = 150
-plt.rcParams['font.family'] = 'serif'
-plt.rcParams['font.size'] = 10
-plt.rcParams['axes.spines.top'] = False
-plt.rcParams['axes.spines.right'] = False
 
 """
 Exponential Smoothing forecast example
