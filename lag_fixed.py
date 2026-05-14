@@ -75,9 +75,7 @@ logger.info(f"Train samples: {len(train)}, Hold-out samples: {len(hold_out)}\n")
 # FEATURE 1: SCALING (FIT ON TRAIN, TRANSFORM BOTH)
 # ============================================================================
 
-logger.info("=" * 70)
 logger.info("FEATURE 1: SCALING (Leakage-Free)")
-logger.info("=" * 70)
 
 # Initialize scalers
 scaler_minmax = MinMaxScaler()
@@ -107,9 +105,7 @@ logger.info("Note: Hold-out may exceed [0,1] if values outside train range\n")
 # FEATURE 2: DIFFERENCING (TIME-SAFE)
 # ============================================================================
 
-logger.info("=" * 70)
 logger.info("FEATURE 2: DIFFERENCING (Time-Safe)")
-logger.info("=" * 70)
 
 # First difference (uses only past values)
 train['diff_1'] = train['values'].diff()
@@ -123,9 +119,7 @@ logger.info(f"Hold-out diff mean: {hold_out['diff_1'].mean():.3f}\n")
 # FEATURE 3: DERIVATIVES (RATE OF CHANGE)
 # ============================================================================
 
-logger.info("=" * 70)
 logger.info("FEATURE 3: DERIVATIVES (Rate of Change)")
-logger.info("=" * 70)
 
 # First derivative (gradient)
 train['gradient'] = np.gradient(train['values'].values)
@@ -143,9 +137,7 @@ logger.info(f"Hold-out gradient mean: {hold_out['gradient'].mean():.3f}\n")
 # FEATURE 4: ROLLING STATISTICS (TIME-SAFE)
 # ============================================================================
 
-logger.info("=" * 70)
 logger.info("FEATURE 4: ROLLING STATISTICS (Leakage-Free)")
-logger.info("=" * 70)
 
 # TIME-SAFE: Use shift(1) to ensure we only use past values
 # This is critical! Without shift(1), rolling window includes current value
@@ -165,9 +157,7 @@ logger.info(f"Hold-out rolling mean: {hold_out['rolling_mean_3'].mean():.3f}\n")
 # FEATURE 5: LAGGED FEATURES (SAFE BY DEFINITION)
 # ============================================================================
 
-logger.info("=" * 70)
 logger.info("FEATURE 5: LAGGED FEATURES (Always Safe)")
-logger.info("=" * 70)
 
 # Lag features (always safe - use past values by definition)
 for lag in [1, 2, 7]:
@@ -182,9 +172,7 @@ logger.info(f"Train lag_1 correlation with target: {train[['values', 'lag_1']].c
 # FEATURE 6: SEASONAL DECOMPOSITION (FIT ON TRAIN)
 # ============================================================================
 
-logger.info("=" * 70)
 logger.info("FEATURE 6: SEASONAL DECOMPOSITION")
-logger.info("=" * 70)
 
 # Fit seasonal decomposition on train data only
 seasonal_result = seasonal_decompose(
@@ -207,9 +195,7 @@ logger.info("   (e.g., mapping test dates to learned seasonal pattern by day-of-
 # FEATURE 7: TIME-BASED FEATURES (ALWAYS SAFE)
 # ============================================================================
 
-logger.info("=" * 70)
 logger.info("FEATURE 7: TIME-BASED FEATURES (Always Safe)")
-logger.info("=" * 70)
 
 # Calendar features (always safe - derived from date index)
 train['month'] = train.index.month
@@ -229,9 +215,7 @@ logger.info(f"Features: month, day_of_week, day_of_year, quarter\n")
 # CREATE CLEAN FEATURE MATRIX (FOR MODELING)
 # ============================================================================
 
-logger.info("=" * 70)
 logger.info("FINAL FEATURE MATRIX")
-logger.info("=" * 70)
 
 feature_cols = [
     'scaled_std', 'diff_1', 'gradient', 'rolling_mean_3',
@@ -253,9 +237,7 @@ logger.info(f"\nFeature list: {', '.join(feature_cols)}\n")
 # VISUALIZATION: TRAIN VS HOLD-OUT
 # ============================================================================
 
-logger.info("=" * 70)
 logger.info("GENERATING VISUALIZATION")
-logger.info("=" * 70)
 
 fig, axes = plt.subplots(3, 1, figsize=tuple(config.get('output', {}).get('figsize', [12, 10])), sharex=True)
 
@@ -298,9 +280,7 @@ logger.info("✅ Visualization saved: feature_engineering_leakage_free.png\n")
 # LEAKAGE PREVENTION CHECKLIST
 # ============================================================================
 
-logger.info("=" * 70)
 logger.info("LEAKAGE PREVENTION CHECKLIST")
-logger.info("=" * 70)
 logger.info("""
 ✅ Train/test split respects temporal order (chronological)
 ✅ Scalers fit on train only, transform applied to both
@@ -319,9 +299,7 @@ logger.info("""
    - Creating features after concatenating train+test  # Leakage!
 """)
 
-logger.info("=" * 70)
 logger.info("✅ ALL FEATURES CREATED WITHOUT DATA LEAKAGE")
-logger.info("=" * 70)
 logger.info("\nReady for modeling with X_train, y_train, X_holdout, y_holdout")
 logger.info("Use TimeSeriesSplit for cross-validation to maintain temporal integrity.\n")
 

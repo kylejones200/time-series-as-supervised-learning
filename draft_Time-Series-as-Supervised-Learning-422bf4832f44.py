@@ -264,9 +264,7 @@ def evaluate_forecast(X, y, model, n_splits=5):
 
 def main(plot: bool = False):
     """Run complete example."""
-    logger.info("=" * 60)
     logger.info("Time Series as Supervised Learning - Complete Example")
-    logger.info("=" * 60)
     
     # Generate data
     logger.info("\n1. Generating synthetic temperature data...")
@@ -364,9 +362,7 @@ def main(plot: bool = False):
         plt.close()
     logger.info("   Saved visualization to 'time_series_supervised_learning.png'")
     
-    logger.info("\n" + "=" * 60)
-    logger.info("Example completed successfully!")
-    logger.info("=" * 60)
+    logger.info("=== Example completed successfully! ===")
 
 
 if __name__ == "__main__":
