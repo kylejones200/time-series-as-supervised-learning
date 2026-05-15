@@ -11,7 +11,6 @@ from sklearn.preprocessing import StandardScaler
 from statsmodels.tsa.seasonal import seasonal_decompose
 
 import logging
-import yaml
 
 from pathlib import Path
 

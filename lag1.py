@@ -2,7 +2,6 @@ from statsmodels.tsa.holtwinters import ExponentialSmoothing
 from sklearn.metrics import mean_absolute_percentage_error
 
 import logging
-import yaml
 
 from pathlib import Path
 

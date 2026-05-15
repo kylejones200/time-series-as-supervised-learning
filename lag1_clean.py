@@ -33,7 +33,6 @@ Exponential Smoothing forecast example
 Assumes train and hold_out DataFrames already exist
 """
 
-import yaml
 
 # Fit model
 model = ExponentialSmoothing(
