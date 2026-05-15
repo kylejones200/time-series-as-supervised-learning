@@ -29,7 +29,7 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
-np.random.seed(config.get('data', {}).get('seed', 42))
+np.random.seed(42)
 
 # Generate synthetic hourly data with daily seasonality
 dates = pd.date_range('2023-01-01', '2023-12-31', freq='H')

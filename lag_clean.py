@@ -32,7 +32,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 # Configuration
-np.random.seed(config.get('data', {}).get('seed', 42))
+np.random.seed(42)
 
 # Generate synthetic time series
 dates = pd.date_range('2023-01-01', '2025-10-31', freq='D')

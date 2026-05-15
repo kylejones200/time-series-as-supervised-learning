@@ -31,7 +31,7 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
-np.random.seed(config.get('data', {}).get('seed', 42))
+np.random.seed(42)
 
 
 def create_features(series, window_size=12):
