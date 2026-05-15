@@ -3,31 +3,31 @@ Time Series as Supervised Learning - EIA Electricity Generation
 Sliding window approach with Random Forest for monthly generation forecasting
 """
 
+import logging
+from pathlib import Path
+
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-from sklearn.model_selection import TimeSeriesSplit
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-
-import logging
-
-from pathlib import Path
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.model_selection import TimeSeriesSplit
 
 
 def load_config(config_path=None):
     """Load configuration from YAML file."""
     if config_path is None:
-        config_path = Path(__file__).parent / 'config.yaml'
+        config_path = Path(__file__).parent / "config.yaml"
     if not config_path.exists():
         return {}
     with open(config_path) as _f:
         import yaml as _yaml
+
         return _yaml.safe_load(_f) or {}
 
+
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 np.random.seed(42)
@@ -47,7 +47,7 @@ def plot_results(dates, actual, predicted, title, filename, plot: bool = False):
     if plot:
         fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8))
 
-    # Predictions
+        # Predictions
         ax1.plot(dates, actual, label="Actual", linewidth=2, alpha=0.8)
         ax1.plot(
             dates, predicted, label="Predicted", linewidth=2, alpha=0.8, linestyle="--"
@@ -56,7 +56,7 @@ def plot_results(dates, actual, predicted, title, filename, plot: bool = False):
         ax1.set_ylabel("Generation (thousand MWh)")
         ax1.legend()
 
-    # Residuals
+        # Residuals
         residuals = actual - predicted
         ax2.scatter(predicted, residuals, alpha=0.6)
         ax2.axhline(y=0, color="r", linestyle="--", alpha=0.7)
@@ -105,7 +105,7 @@ test_mae = mean_absolute_error(y_test, y_pred_test)
 test_r2 = r2_score(y_test, y_pred_test)
 
 logger.info(f"\nTrain RMSE: {train_rmse:,.0f}")
-logger.info(f"Test RMSE:  {test_rmse:,.0f} ({test_rmse/y.mean()*100:.1f}%)")
+logger.info(f"Test RMSE:  {test_rmse:,.0f} ({test_rmse / y.mean() * 100:.1f}%)")
 logger.info(f"Test MAE:   {test_mae:,.0f}")
 logger.info(f"Test R²:    {test_r2:.3f}")
 
@@ -136,9 +136,9 @@ plot_results(
 
 # Feature importance
 importances = model.feature_importances_
-feature_names = [f"T-{window_size-i}" for i in range(window_size)]
+feature_names = [f"T-{window_size - i}" for i in range(window_size)]
 
-fig, ax = plt.subplots(figsize=tuple(config.get('output', {}).get('figsize', [10, 6])))
+fig, ax = plt.subplots(figsize=tuple(config.get("output", {}).get("figsize", [10, 6])))
 ax.barh(feature_names, importances)
 ax.set_xlabel("Importance")
 ax.set_title("Feature Importance by Lag")
@@ -152,7 +152,7 @@ monthly_avg = df.groupby("month")[
     "all fuels (utility-scale) thousand megawatthours"
 ].mean()
 
-fig, ax = plt.subplots(figsize=tuple(config.get('output', {}).get('figsize', [10, 6])))
+fig, ax = plt.subplots(figsize=tuple(config.get("output", {}).get("figsize", [10, 6])))
 months = [
     "Jan",
     "Feb",

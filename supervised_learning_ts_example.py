@@ -3,41 +3,43 @@ Time Series as Supervised Learning - Synthetic Temperature Data
 Sliding window approach with Random Forest for temperature forecasting
 """
 
-import numpy as np
+import logging
+from pathlib import Path
+
 import matplotlib.pyplot as plt
-from sklearn.model_selection import TimeSeriesSplit
+import numpy as np
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error
-
-import logging
-
-from pathlib import Path
+from sklearn.model_selection import TimeSeriesSplit
 
 
 def load_config(config_path=None):
     """Load configuration from YAML file."""
     if config_path is None:
-        config_path = Path(__file__).parent / 'config.yaml'
+        config_path = Path(__file__).parent / "config.yaml"
     if not config_path.exists():
         return {}
     with open(config_path) as _f:
         import yaml as _yaml
+
         return _yaml.safe_load(_f) or {}
 
+
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 np.random.seed(42)
+
 
 def create_features(series, window_size=7):
     """Create lagged features for supervised learning."""
     X, y = [], []
     for i in range(len(series) - window_size):
-        X.append(series[i:i + window_size])
+        X.append(series[i : i + window_size])
         y.append(series[i + window_size])
     return np.array(X), np.array(y)
+
 
 # Generate synthetic temperature data
 n_samples = 1000
@@ -85,44 +87,48 @@ for train_idx, val_idx in tscv.split(X_train):
 logger.info(f"CV RMSE: {np.mean(cv_scores):.2f} ± {np.std(cv_scores):.2f}°C")
 
 # Plot results
-fig, (ax1, ax2) = plt.subplots(2, 1, figsize=tuple(config.get('output', {}).get('figsize', [12, 8])))
+fig, (ax1, ax2) = plt.subplots(
+    2, 1, figsize=tuple(config.get("output", {}).get("figsize", [12, 8]))
+)
 
 test_indices = np.arange(train_size, train_size + len(y_test))
-ax1.plot(test_indices, y_test, label='Actual', linewidth=2, alpha=0.7)
-ax1.plot(test_indices, y_pred_test, label='Predicted', linewidth=2, alpha=0.7, linestyle='--')
-ax1.set_ylabel('Temperature (°C)')
-ax1.set_title('Temperature Forecasting: Actual vs Predicted')
+ax1.plot(test_indices, y_test, label="Actual", linewidth=2, alpha=0.7)
+ax1.plot(
+    test_indices, y_pred_test, label="Predicted", linewidth=2, alpha=0.7, linestyle="--"
+)
+ax1.set_ylabel("Temperature (°C)")
+ax1.set_title("Temperature Forecasting: Actual vs Predicted")
 ax1.legend()
 
 residuals = y_test - y_pred_test
 ax2.scatter(y_pred_test, residuals, alpha=0.5)
-ax2.axhline(y=0, color='r', linestyle='--')
-ax2.set_xlabel('Predicted Temperature (°C)')
-ax2.set_ylabel('Residuals (°C)')
-ax2.set_title('Residual Plot')
+ax2.axhline(y=0, color="r", linestyle="--")
+ax2.set_xlabel("Predicted Temperature (°C)")
+ax2.set_ylabel("Residuals (°C)")
+ax2.set_title("Residual Plot")
 
 plt.tight_layout()
-plt.savefig('supervised_learning_forecast.png', dpi=150, bbox_inches='tight')
+plt.savefig("supervised_learning_forecast.png", dpi=150, bbox_inches="tight")
 plt.close()
 
 # Feature importance
 importances = model.feature_importances_
-feature_names = [f'Day-{i+1}' for i in range(window_size)]
+feature_names = [f"Day-{i + 1}" for i in range(window_size)]
 
 fig, ax = plt.subplots(figsize=(10, 5))
 ax.barh(feature_names, importances)
-ax.set_xlabel('Importance')
-ax.set_title('Feature Importance: Which Days Matter Most?')
+ax.set_xlabel("Importance")
+ax.set_title("Feature Importance: Which Days Matter Most?")
 plt.tight_layout()
-plt.savefig('sliding_window_feature_importance.png', dpi=150, bbox_inches='tight')
+plt.savefig("sliding_window_feature_importance.png", dpi=150, bbox_inches="tight")
 plt.close()
 
 # Multi-step forecasting
 forecast_horizon = 3
 X_multi, y_multi = [], []
 for i in range(len(temperature) - window_size - forecast_horizon + 1):
-    X_multi.append(temperature[i:i + window_size])
-    y_multi.append(temperature[i + window_size:i + window_size + forecast_horizon])
+    X_multi.append(temperature[i : i + window_size])
+    y_multi.append(temperature[i + window_size : i + window_size + forecast_horizon])
 X_multi, y_multi = np.array(X_multi), np.array(y_multi)
 
 train_size_multi = int(len(X_multi) * 0.8)
@@ -138,6 +144,8 @@ y_pred_multi = model_multi.predict(X_test_multi)
 logger.info("\nMulti-step forecasting:")
 for h in range(forecast_horizon):
     horizon_rmse = np.sqrt(mean_squared_error(y_test_multi[:, h], y_pred_multi[:, h]))
-    logger.info(f"Day +{h+1} RMSE: {horizon_rmse:.2f}°C")
+    logger.info(f"Day +{h + 1} RMSE: {horizon_rmse:.2f}°C")
 
-logger.info('\nOutputs: supervised_learning_forecast.png, sliding_window_feature_importance.png')
+logger.info(
+    "\nOutputs: supervised_learning_forecast.png, sliding_window_feature_importance.png"
+)
