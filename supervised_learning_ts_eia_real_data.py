@@ -110,7 +110,7 @@ logger.info(f"Test MAE:   {test_mae:,.0f}")
 logger.info(f"Test R²:    {test_r2:.3f}")
 
 # Time series CV
-tscv = TimeSeriesSplit(n_splits=5)
+tscv = TimeSeriesSplit(n_splits=config.get('cv', {}).get('n_splits', 5))
 cv_scores = []
 for train_idx, val_idx in tscv.split(X_train):
     cv_model = RandomForestRegressor(n_estimators=50, random_state=42, n_jobs=-1)
