@@ -1,6 +1,5 @@
 # Description: Short example for Time Series as Supervised Learning.
 
-
 import logging
 
 import matplotlib.pyplot as plt
@@ -15,7 +14,6 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
-
 
 def create_sliding_window(data, window_size, forecast_horizon=1):
     """
@@ -42,7 +40,6 @@ def create_sliding_window(data, window_size, forecast_horizon=1):
         X.append(data[i : (i + window_size)])
         y.append(data[i + window_size : i + window_size + forecast_horizon])
     return np.array(X), np.array(y)
-
 
 def create_multivariate_window(
     data, target_col, feature_cols, window_size, forecast_horizon=1
@@ -84,7 +81,6 @@ def create_multivariate_window(
         y.append(target)
     return np.array(X), np.array(y)
 
-
 def create_multistep_window(data, window_size, forecast_steps):
     """
     Create sliding windows for multi-step forecasting.
@@ -111,7 +107,6 @@ def create_multistep_window(data, window_size, forecast_steps):
         y.append(data[i + window_size : i + window_size + forecast_steps])
     return np.array(X), np.array(y)
 
-
 def create_features(df):
     """Create time-based features from datetime index."""
     df = df.copy()
@@ -120,7 +115,6 @@ def create_features(df):
     df["month"] = df.index.month
     df["year"] = df.index.year
     return df
-
 
 def create_sequence_features(data, window_size, forecast_horizon):
     """
@@ -154,7 +148,6 @@ def create_sequence_features(data, window_size, forecast_horizon):
         )
     return np.array(X), np.array(y)
 
-
 def evaluate_forecast(X, y, model):
     """
     Evaluate forecasting model using time series cross-validation.
@@ -187,11 +180,9 @@ def evaluate_forecast(X, y, model):
 
     return np.mean(scores)
 
-
 """
 Complete Time Series as Supervised Learning Example
 """
-
 
 def generate_temperature_data(n_days=365):
     """Generate synthetic temperature time series data."""
@@ -216,56 +207,6 @@ def generate_temperature_data(n_days=365):
     df["dayofyear"] = df.index.dayofyear
 
     return df
-
-
-def create_sliding_window(data, window_size, forecast_horizon=1):
-    """Create sliding windows from time series data."""
-    X, y = [], []
-    for i in range(len(data) - window_size - forecast_horizon + 1):
-        X.append(data[i : (i + window_size)])
-        y.append(data[i + window_size : i + window_size + forecast_horizon])
-    return np.array(X), np.array(y)
-
-
-def create_multivariate_window(
-    data, target_col, feature_cols, window_size, forecast_horizon=1
-):
-    """Create multivariate sliding windows."""
-    X, y = [], []
-    for i in range(len(data) - window_size - forecast_horizon + 1):
-        features = data[feature_cols].iloc[i : (i + window_size)].values
-        target = (
-            data[target_col]
-            .iloc[i + window_size : i + window_size + forecast_horizon]
-            .values
-        )
-        X.append(features)
-        y.append(target)
-    return np.array(X), np.array(y)
-
-
-def evaluate_forecast(X, y, model, n_splits=5):
-    """Evaluate model using time series cross-validation."""
-    tscv = TimeSeriesSplit(n_splits=n_splits)
-    scores = []
-
-    for train_idx, test_idx in tscv.split(X):
-        X_train, X_test = X[train_idx], X[test_idx]
-        y_train, y_test = y[train_idx], y[test_idx]
-
-        # Reshape for RandomForest (expects 2D input)
-        n_samples_train, window_size, n_features = X_train.shape
-        X_train_2d = X_train.reshape(n_samples_train, -1)
-        n_samples_test = X_test.shape[0]
-        X_test_2d = X_test.reshape(n_samples_test, -1)
-
-        model.fit(X_train_2d, y_train.ravel())
-        predictions = model.predict(X_test_2d)
-        score = mean_squared_error(y_test.ravel(), predictions, squared=False)
-        scores.append(score)
-
-    return scores
-
 
 def main(plot: bool = False):
     """Run complete example."""
@@ -368,7 +309,6 @@ def main(plot: bool = False):
     logger.info("   Saved visualization to 'time_series_supervised_learning.png'")
 
     logger.info("=== Example completed successfully! ===")
-
 
 if __name__ == "__main__":
     main()
