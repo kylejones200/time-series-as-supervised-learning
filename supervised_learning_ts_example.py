@@ -25,9 +25,7 @@ def load_config(config_path=None):
         return _yaml.safe_load(_f) or {}
 
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 np.random.seed(42)
 
@@ -76,7 +74,7 @@ logger.info(f"\nTrain RMSE: {train_rmse:.2f}°C")
 logger.info(f"Test RMSE:  {test_rmse:.2f}°C")
 
 # Time series CV
-tscv = TimeSeriesSplit(n_splits=config.get('cv', {}).get('n_splits', 5))
+tscv = TimeSeriesSplit(n_splits=config.get("cv", {}).get("n_splits", 5))
 cv_scores = []
 for train_idx, val_idx in tscv.split(X_train):
     cv_model = RandomForestRegressor(n_estimators=50, random_state=42, n_jobs=-1)
@@ -93,9 +91,7 @@ fig, (ax1, ax2) = plt.subplots(
 
 test_indices = np.arange(train_size, train_size + len(y_test))
 ax1.plot(test_indices, y_test, label="Actual", linewidth=2, alpha=0.7)
-ax1.plot(
-    test_indices, y_pred_test, label="Predicted", linewidth=2, alpha=0.7, linestyle="--"
-)
+ax1.plot(test_indices, y_pred_test, label="Predicted", linewidth=2, alpha=0.7, linestyle="--")
 ax1.set_ylabel("Temperature (°C)")
 ax1.set_title("Temperature Forecasting: Actual vs Predicted")
 ax1.legend()
@@ -146,6 +142,4 @@ for h in range(forecast_horizon):
     horizon_rmse = np.sqrt(mean_squared_error(y_test_multi[:, h], y_pred_multi[:, h]))
     logger.info(f"Day +{h + 1} RMSE: {horizon_rmse:.2f}°C")
 
-logger.info(
-    "\nOutputs: supervised_learning_forecast.png, sliding_window_feature_importance.png"
-)
+logger.info("\nOutputs: supervised_learning_forecast.png, sliding_window_feature_importance.png")

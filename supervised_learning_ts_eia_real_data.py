@@ -26,9 +26,7 @@ def load_config(config_path=None):
         return _yaml.safe_load(_f) or {}
 
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 np.random.seed(42)
 
@@ -48,16 +46,12 @@ def plot_results(dates, actual, predicted, title, filename, plot: bool = False):
         return
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8))
-
     # Predictions
     ax1.plot(dates, actual, label="Actual", linewidth=2, alpha=0.8)
-    ax1.plot(
-        dates, predicted, label="Predicted", linewidth=2, alpha=0.8, linestyle="--"
-    )
+    ax1.plot(dates, predicted, label="Predicted", linewidth=2, alpha=0.8, linestyle="--")
     ax1.set_title(title)
     ax1.set_ylabel("Generation (thousand MWh)")
     ax1.legend()
-
     # Residuals
     residuals = actual - predicted
     ax2.scatter(predicted, residuals, alpha=0.6)
@@ -65,7 +59,6 @@ def plot_results(dates, actual, predicted, title, filename, plot: bool = False):
     ax2.set_xlabel("Predicted (thousand MWh)")
     ax2.set_ylabel("Residuals")
     ax2.set_title("Residual Plot")
-
     plt.tight_layout()
     plt.savefig(filename, dpi=150, bbox_inches="tight")
     plt.close()
@@ -112,7 +105,7 @@ logger.info(f"Test MAE:   {test_mae:,.0f}")
 logger.info(f"Test R²:    {test_r2:.3f}")
 
 # Time series CV
-tscv = TimeSeriesSplit(n_splits=config.get('cv', {}).get('n_splits', 5))
+tscv = TimeSeriesSplit(n_splits=config.get("cv", {}).get("n_splits", 5))
 cv_scores = []
 for train_idx, val_idx in tscv.split(X_train):
     cv_model = RandomForestRegressor(n_estimators=50, random_state=42, n_jobs=-1)
@@ -150,9 +143,7 @@ plt.close()
 
 # Seasonal pattern
 df["month"] = df["Date"].dt.month
-monthly_avg = df.groupby("month")[
-    "all fuels (utility-scale) thousand megawatthours"
-].mean()
+monthly_avg = df.groupby("month")["all fuels (utility-scale) thousand megawatthours"].mean()
 
 fig, ax = plt.subplots(figsize=tuple(config.get("output", {}).get("figsize", [10, 6])))
 months = [
@@ -181,9 +172,7 @@ plt.close()
 # Fuel mix trend
 fig, ax = plt.subplots(figsize=(12, 6))
 ax.plot(df["Date"], df["coal thousand megawatthours"], label="Coal", alpha=0.8)
-ax.plot(
-    df["Date"], df["natural gas thousand megawatthours"], label="Natural Gas", alpha=0.8
-)
+ax.plot(df["Date"], df["natural gas thousand megawatthours"], label="Natural Gas", alpha=0.8)
 ax.plot(df["Date"], df["nuclear thousand megawatthours"], label="Nuclear", alpha=0.8)
 ax.plot(
     df["Date"],

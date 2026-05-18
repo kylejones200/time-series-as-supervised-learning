@@ -1,3 +1,5 @@
+import logging
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -5,7 +7,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 from sklearn.model_selection import TimeSeriesSplit
 
-
+logger = logging.getLogger(__name__)
 def create_features(df):
     """Create time-based features from datetime index."""
     df = df.copy()
@@ -19,7 +21,6 @@ def create_features(df):
 def create_multistep_window(data, window_size, forecast_steps):
     """
     Create sliding windows for multi-step forecasting.
-
     Parameters:
     -----------
     data : array-like
@@ -46,7 +47,6 @@ def create_multistep_window(data, window_size, forecast_steps):
 def create_multivariate_window(data, target_col, feature_cols, window_size, forecast_horizon=1):
     """
     Create multivariate sliding windows from time series data.
-
     Parameters:
     -----------
     data : DataFrame
@@ -79,7 +79,6 @@ def create_multivariate_window(data, target_col, feature_cols, window_size, fore
 def create_sequence_features(data, window_size, forecast_horizon):
     """
     Create sequence features for time series forecasting.
-
     Parameters:
     -----------
     data : DataFrame
@@ -107,7 +106,6 @@ def create_sequence_features(data, window_size, forecast_horizon):
 def create_sliding_window(data, window_size, forecast_horizon=1):
     """
     Create sliding windows from time series data.
-
     Parameters:
     -----------
     data : array-like
@@ -134,7 +132,6 @@ def create_sliding_window(data, window_size, forecast_horizon=1):
 def evaluate_forecast(X, y, model):
     """
     Evaluate forecasting model using time series cross-validation.
-
     Parameters:
     -----------
     X : ndarray
@@ -181,39 +178,23 @@ def generate_temperature_data(n_days=365):
 
 def generate_data() -> None:
     "Run complete example."
-
     logger.info("Time Series as Supervised Learning - Complete Example")
-
     logger.info("\n1. Generating synthetic temperature data...")
-
     df = generate_temperature_data(n_days=365)
-
     logger.info(f"   Generated {len(df)} days of data")
-
     logger.info(f"   Temperature range: {df['temp'].min():.1f}°C to {df['temp'].max():.1f}°C")
-
     logger.info("\n2. Univariate sliding window example...")
-
     window_size = 7
-
     forecast_horizon = 1
-
     X_uni, y_uni = create_sliding_window(
         df["temp"].values, window_size=window_size, forecast_horizon=forecast_horizon
     )
-
     logger.info(f"   Created {len(X_uni)} samples")
-
     logger.info(f"   Input shape: {X_uni.shape}")
-
     logger.info(f"   Output shape: {y_uni.shape}")
-
     logger.info("\n3. Multivariate sliding window example...")
-
     feature_cols = ["temp", "dayofweek", "month", "dayofyear"]
-
     target_col = "temp"
-
     X_multi, y_multi = create_multivariate_window(
         df,
         target_col=target_col,
@@ -221,27 +202,16 @@ def generate_data() -> None:
         window_size=window_size,
         forecast_horizon=forecast_horizon,
     )
-
     logger.info(f"   Created {len(X_multi)} samples")
-
     logger.info(f"   Input shape: {X_multi.shape}")
-
     logger.info(f"   Output shape: {y_multi.shape}")
-
     logger.info("\n4. Training and evaluating model...")
-
     model = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1)
-
     n_samples, window_size, n_features = X_multi.shape
-
     X_reshaped = X_multi.reshape(n_samples, -1)
-
     y_reshaped = y_multi.ravel()
-
     tscv = TimeSeriesSplit(n_splits=5)
-
     scores = []
-
     for fold, (train_idx, test_idx) in enumerate(tscv.split(X_reshaped), 1):
         X_train, X_test = (X_reshaped[train_idx], X_reshaped[test_idx])
         y_train, y_test = (y_reshaped[train_idx], y_reshaped[test_idx])
@@ -253,9 +223,7 @@ def generate_data() -> None:
         logger.info(f"   Fold {fold}: RMSE = {rmse:.2f}°C, MAE = {mae:.2f}°C")
 
     logger.info(f"\n   Average RMSE: {np.mean(scores):.2f}°C ± {np.std(scores):.2f}°C")
-
     logger.info("\n5. Creating visualization...")
-
     if plot:
         fig, axes = plt.subplots(2, 1, figsize=(12, 8))
         axes[0].plot(df.index, df["temp"], alpha=0.7, label="Temperature")
@@ -282,7 +250,6 @@ def generate_data() -> None:
         plt.close()
 
     logger.info("   Saved visualization to 'time_series_supervised_learning.png'")
-
     logger.info("=== Example completed successfully! ===")
 
 

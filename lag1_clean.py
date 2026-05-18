@@ -23,36 +23,27 @@ def load_config(config_path=None):
         return _yaml.safe_load(_f) or {}
 
 
-
 def main():
-    logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
-    )
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
     logger = logging.getLogger(__name__)
-
     """
     Exponential Smoothing forecast example
     Assumes train and hold_out DataFrames already exist
     """
-
 
     # Fit model
     model = ExponentialSmoothing(
         train["values"], trend="additive", seasonal="additive", seasonal_periods=24
     )
     fitted_model = model.fit()
-
     # Forecast
     forecast = fitted_model.forecast(steps=len(hold_out))
     hold_out["forecast"] = forecast.values
-
     # Evaluate
     mape = mean_absolute_percentage_error(hold_out["values"], hold_out["forecast"])
     logger.info(f"MAPE: {mape * 100:.2f}%")
-
     # Visualize
     fig, ax = plt.subplots(figsize=tuple(config.get("output", {}).get("figsize", [12, 5])))
-
     ax.plot(train["date"], train["values"], label="Train", color="#2c3e50", linewidth=1.2)
     ax.plot(
         hold_out["date"],
@@ -69,14 +60,10 @@ def main():
         linestyle="--",
         linewidth=1.2,
     )
-
-    ax.set_title(
-        f"Exponential Smoothing Forecast (MAPE: {mape * 100:.2f}%)", fontweight="bold"
-    )
+    ax.set_title(f"Exponential Smoothing Forecast (MAPE: {mape * 100:.2f}%)", fontweight="bold")
     ax.set_xlabel("Date")
     ax.set_ylabel("Values")
     ax.legend(frameon=False)
-
     plt.tight_layout()
     plt.savefig("forecast_holdout_synthetic_data.png", dpi=150, bbox_inches="tight")
     logger.info("Saved: forecast_holdout_synthetic_data.png")
